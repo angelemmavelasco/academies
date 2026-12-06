@@ -23,7 +23,6 @@ func main() {
 	}
 	defer conn.Close()
 	queries := database.New(conn)
-	fmt.Println(queries)
 	fmt.Printf("\n• using %s database", cfg.DBName)
 
 	//set server
@@ -31,7 +30,7 @@ func main() {
 	appPort := ":" + cfg.AppPort
 	srv := &http.Server{
 		Addr:         appPort,
-		Handler:      router.NewRouter(),
+		Handler:      router.NewRouter(queries),
 		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 10 * time.Second,
 		IdleTimeout:  120 * time.Second,

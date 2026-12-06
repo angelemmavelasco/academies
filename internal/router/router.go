@@ -1,6 +1,8 @@
 package router
 
 import (
+	"datall3/internal/database"
+	"datall3/internal/handlers"
 	"datall3/internal/utils"
 	"net/http"
 )
@@ -14,12 +16,20 @@ func handleRoot(w http.ResponseWriter, r *http.Request) {
 
 // Routes define the urls and access points from user to the app and how to handle them
 // It returns an http hanlder
-func NewRouter() http.Handler {
+func NewRouter(queries *database.Queries) http.Handler {
 	mux := http.NewServeMux()
 
-	//
+	//handlers
+	userHandler := handlers.NewUserHandler(queries)
+
+	//base app
 	mux.HandleFunc("GET /", handleRoot)
 
-	return loggingMiddleware(mux)
+	//users
+	mux.HandleFunc("GET /users", userHandler.GetUsers)
+	mux.HandleFunc("GET /users/get-by-email/{email}", userHandler.GetUserByEmail)
+	mux.HandleFunc("GET /users/get-by-username/{username}", userHandler.GetUserByUsername)
+
+	return loggingMiddleware(stripTrailingSlash(mux))
 
 }
