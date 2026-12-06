@@ -3,6 +3,7 @@ package router
 import (
 	"datall3/internal/database"
 	"datall3/internal/handlers"
+	"datall3/internal/services"
 	"datall3/internal/utils"
 	"net/http"
 )
@@ -19,8 +20,9 @@ func handleRoot(w http.ResponseWriter, r *http.Request) {
 func NewRouter(queries *database.Queries) http.Handler {
 	mux := http.NewServeMux()
 
-	//handlers
-	userHandler := handlers.NewUserHandler(queries)
+	//handlers & services
+	userSvc := services.NewUserService(queries)
+	userHandler := handlers.NewUserHandler(userSvc)
 
 	//base app
 	mux.HandleFunc("GET /", handleRoot)
@@ -29,6 +31,7 @@ func NewRouter(queries *database.Queries) http.Handler {
 	mux.HandleFunc("GET /users", userHandler.GetUsers)
 	mux.HandleFunc("GET /users/get-by-email/{email}", userHandler.GetUserByEmail)
 	mux.HandleFunc("GET /users/get-by-username/{username}", userHandler.GetUserByUsername)
+	mux.HandleFunc("POST /users/create", userHandler.CreateUser)
 
 	return loggingMiddleware(stripTrailingSlash(mux))
 

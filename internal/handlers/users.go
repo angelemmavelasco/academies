@@ -1,11 +1,12 @@
 package handlers
 
 import (
-	"datall3/internal/database"
 	"datall3/internal/dtos"
+	"datall3/internal/services"
 	"datall3/internal/utils"
+	"encoding/json"
+	"fmt"
 	"net/http"
-	"uuid"
 )
 
 type UserHandler interface {
@@ -16,20 +17,21 @@ type UserHandler interface {
 }
 
 type userHandler struct {
-	queries *database.Queries
+	service *services.UserService
 }
 
-func NewUserHandler(queries *database.Queries) UserHandler {
+func NewUserHandler(service *services.UserService) UserHandler {
 	return &userHandler{
-		queries: queries,
+		service: service,
 	}
 }
 
 // todo
 func (uh *userHandler) GetUsers(w http.ResponseWriter, r *http.Request) {
-	users, err := uh.queries.GetUsers(r.Context())
+	users, err := uh.service.GetUsers(r.Context())
 	if err != nil {
-		utils.WriteError(w, http.StatusInternalServerError, "unable to retreive users")
+		err_message := fmt.Sprintf("unable to retreive users: %v", err)
+		utils.WriteError(w, http.StatusInternalServerError, err_message)
 		return
 	}
 	utils.WriteJSON(w, http.StatusOK, users)
@@ -52,7 +54,6 @@ func (uh *userHandler) GetUserByEmail(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	
 	utils.WriteJSON(w, http.StatusOK, dtos.User{
 		ID:       "9C5D2B49-827D-4A6C-97B3-8C4762853BFE",
 		Username: "a.velasco",
@@ -62,11 +63,28 @@ func (uh *userHandler) GetUserByEmail(w http.ResponseWriter, r *http.Request) {
 
 // todo
 func (uh *userHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
-	userID := uuid.NewV4()
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 
-	utils.WriteJSON(w, http.StatusOK, dtos.User{
-		ID:       string(userID[:]),
-		Username: "new.user",
-		Email:    "new.user@datall.com.mx",
+	var req dtos.User
+	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields()
+
+	if err := decoder.Decode(&req); err != nil {
+		utils.WriteError(w, http.StatusBadRequest, "invalid json or wrong format")
+		return
+	}
+
+	user, err := uh.service.CreateUser(r.Context(), dtos.User{
+		Username: req.Username,
+		Email:    req.Email,
+		Password: req.Password,
 	})
+
+	if err != nil {
+		err_message := fmt.Sprintf("error while creating user: %v", err)
+		utils.WriteError(w, http.StatusInternalServerError, err_message)
+		return
+	}
+
+	utils.WriteJSON(w, http.StatusOK, user)
 }
