@@ -20,7 +20,7 @@ returning id, username, password_hash, email
 
 type CreateUserParams struct {
 	Username     string
-	Email        interface{}
+	Email        string
 	PasswordHash string
 }
 
@@ -41,7 +41,7 @@ select id, username, password_hash, email from users
 where email = $1 limit 1
 `
 
-func (q *Queries) GetUserByEmail(ctx context.Context, email interface{}) (User, error) {
+func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error) {
 	row := q.db.QueryRow(ctx, getUserByEmail, email)
 	var i User
 	err := row.Scan(

@@ -12,5 +12,5 @@ type User struct {
 	ID           pgtype.UUID
 	Username     string
 	PasswordHash string
-	Email        interface{}
+	Email        string
 }

@@ -8,3 +8,7 @@ sql:
         package: "database"
         out: "internal/database"
         sql_package: "pgx/v5"
+        overrides:
+          #handler email types, custom domains as str
+          - column: "users.email"
+            go_type: "string"

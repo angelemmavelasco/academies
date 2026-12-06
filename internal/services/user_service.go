@@ -7,6 +7,7 @@ import (
 	"datall3/internal/dtos"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -28,21 +29,26 @@ func (s *UserService) GetUsers(ctx context.Context) ([]database.User, error) {
 	return users, nil
 }
 
+// CreateUser returns
+// This is not a direct call to database, this method is only for business logic and constraints validations.
 func (s *UserService) CreateUser(ctx context.Context, arg dtos.User) (database.User, error) {
+	//normalizing entries
+	username, email, password := strings.TrimSpace(strings.ToLower(arg.Username)), strings.TrimSpace(strings.ToLower(arg.Email)), arg.Password
+
 	//validate email and username
-	if arg.Username == "" || arg.Email == "" {
-		return database.User{}, fmt.Errorf("username and email must be provided and you have username: %s & email: %s", arg.Username, arg.Email)
+	if username == "" || email == "" {
+		return database.User{}, fmt.Errorf("username and email must be provided and you have username: %s & email: %s", username, email)
 	}
 
-	if len(arg.Username) < 3 {
-		return database.User{}, fmt.Errorf("username must contain at least 3 chars lenght and you have %s (%d)", arg.Username, len(arg.Username))
+	if len(username) < 3 {
+		return database.User{}, fmt.Errorf("username must contain at least 3 chars lenght and you have %s (%d)", username, len(username))
 	}
 
 	//validate email is not duplicated
-	_, err := s.queries.GetUserByEmail(ctx, arg.Email)
+	_, err := s.queries.GetUserByEmail(ctx, email)
 
 	if err == nil {
-		return database.User{}, fmt.Errorf("email %s is already assigned to another user", arg.Email)
+		return database.User{}, fmt.Errorf("email %s is already assigned to another user", email)
 	}
 
 	if !errors.Is(err, pgx.ErrNoRows) {
@@ -50,9 +56,9 @@ func (s *UserService) CreateUser(ctx context.Context, arg dtos.User) (database.U
 	}
 
 	//validate username is not duplicated
-	_, err = s.queries.GetUserByUsername(ctx, arg.Username)
+	_, err = s.queries.GetUserByUsername(ctx, username)
 	if err == nil {
-		return database.User{}, fmt.Errorf("username %s is already assigned to another user", arg.Username)
+		return database.User{}, fmt.Errorf("username %s is already assigned to another user", username)
 	}
 
 	if !errors.Is(err, pgx.ErrNoRows) {
@@ -60,19 +66,38 @@ func (s *UserService) CreateUser(ctx context.Context, arg dtos.User) (database.U
 	}
 
 	//hash pwd todo
-	if len(arg.Password) < 8 {
+	if len(password) < 8 {
 		return database.User{}, fmt.Errorf("password must contain at least 8 chars of lenght")
 	}
 
-	hashPwd, err := auth.HashPassword(arg.Password)
+	hashPwd, err := auth.HashPassword(password)
 	if err != nil {
 		return database.User{}, fmt.Errorf("password hashing error\n%w", err)
 	}
 
-	return s.queries.CreateUser(ctx, database.CreateUserParams{
-		Username: arg.Username,
-		Email: arg.Email,
+	//call query, low layer
+	newUser, err := s.queries.CreateUser(ctx, database.CreateUserParams{
+		Username:     username,
+		Email:        email,
 		PasswordHash: hashPwd,
 	})
 
+	if err != nil {
+		return database.User{}, fmt.Errorf("error while calling and saving into database\n%w", err)
+	}
+
+	return newUser, nil
+}
+
+func (s *UserService) GetUserByEmail(ctx context.Context, email string) (database.User, error) {
+	retUser, err := s.queries.GetUserByEmail(ctx, email)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return database.User{}, fmt.Errorf("no user with email %s was found", email)
+		} else {
+			return database.User{}, fmt.Errorf("%w", err)
+		}
+	}
+
+	return retUser, nil
 }
