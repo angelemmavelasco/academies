@@ -15,6 +15,7 @@ type BaseConfig struct {
 	DBPort string
 	DBUser string
 	DBHost string
+	AppPort string
 }
 
 
@@ -24,11 +25,15 @@ func New() (*BaseConfig, error) {
 		return nil, fmt.Errorf("error while loading env file: %s", err)
 	}
 
+	//database vars
 	dbPwd := os.Getenv("db_password")
 	dbUser := os.Getenv("db_user")
 	dbPort := os.Getenv("db_port")
 	dbName := os.Getenv("db_name")
 	dbHost := os.Getenv("db_host")
+	
+	//app vars general
+	appPort := os.Getenv("app_port")
 
 	BaseConfig := &BaseConfig{
 		DBPassword: dbPwd,
@@ -36,6 +41,8 @@ func New() (*BaseConfig, error) {
 		DBPort: dbPort,
 		DBUser: dbUser,
 		DBHost: dbHost,
+
+		AppPort: appPort,
 	}
 
 	return BaseConfig, nil
