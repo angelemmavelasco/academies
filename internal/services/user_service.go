@@ -52,7 +52,7 @@ func (s *UserService) CreateUser(ctx context.Context, arg dtos.User) (database.U
 	}
 
 	if !errors.Is(err, pgx.ErrNoRows) {
-		return database.User{}, fmt.Errorf("unable to validate email duplication\n%w", err)
+		return database.User{}, fmt.Errorf("unable to validate email duplication. details: %w", err)
 	}
 
 	//validate username is not duplicated
@@ -62,7 +62,7 @@ func (s *UserService) CreateUser(ctx context.Context, arg dtos.User) (database.U
 	}
 
 	if !errors.Is(err, pgx.ErrNoRows) {
-		return database.User{}, fmt.Errorf("unable to validate username duplication\n%w", err)
+		return database.User{}, fmt.Errorf("unable to validate username duplication. details: %w", err)
 	}
 
 	//hash pwd todo
@@ -72,7 +72,7 @@ func (s *UserService) CreateUser(ctx context.Context, arg dtos.User) (database.U
 
 	hashPwd, err := auth.HashPassword(password)
 	if err != nil {
-		return database.User{}, fmt.Errorf("password hashing error\n%w", err)
+		return database.User{}, fmt.Errorf("password hashing error. details: %w", err)
 	}
 
 	//call query, low layer
@@ -83,14 +83,14 @@ func (s *UserService) CreateUser(ctx context.Context, arg dtos.User) (database.U
 	})
 
 	if err != nil {
-		return database.User{}, fmt.Errorf("error while calling and saving into database\n%w", err)
+		return database.User{}, fmt.Errorf("error while calling and saving into database. details: %w", err)
 	}
 
 	return newUser, nil
 }
 
 func (s *UserService) GetUserByEmail(ctx context.Context, email string) (database.User, error) {
-	retUser, err := s.queries.GetUserByEmail(ctx, email)
+	rtrvUser, err := s.queries.GetUserByEmail(ctx, email)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return database.User{}, fmt.Errorf("no user with email %s was found", email)
@@ -99,5 +99,18 @@ func (s *UserService) GetUserByEmail(ctx context.Context, email string) (databas
 		}
 	}
 
-	return retUser, nil
+	return rtrvUser, nil
+}
+
+func (s *UserService) GetUserByUsername(ctx context.Context, username string) (database.User, error) {
+	rtrvUser, err := s.queries.GetUserByUsername(ctx, username)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return database.User{}, fmt.Errorf("no user with username %s was found", username)
+		} else {
+			return database.User{}, fmt.Errorf("%w", err)
+		}
+	}
+
+	return rtrvUser, nil
 }
