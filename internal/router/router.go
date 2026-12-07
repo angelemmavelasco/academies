@@ -12,6 +12,12 @@ func handleRoot(w http.ResponseWriter, r *http.Request) {
 	utils.WriteJSON(w, http.StatusOK, map[string]any{
 		"app":           "Datall",
 		"major_version": "3",
+		"available_endpoints": []map[string]string{
+			{"url": "/users", "method": "GET"},
+			{"url": "/users/get-by-email/{email}", "method": "GET"},
+			{"url": "/users/get-by-email/{username}", "method": "GET"},
+			{"url": "/users/create", "method": "POST"},
+		},
 	})
 }
 
