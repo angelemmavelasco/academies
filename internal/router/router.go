@@ -3,10 +3,13 @@ package router
 import (
 	"datall3/internal/database"
 	"datall3/internal/handlers"
+	"datall3/internal/render"
 	"datall3/internal/services"
 	"datall3/internal/utils"
 	"net/http"
 )
+
+
 
 func handleRoot(w http.ResponseWriter, r *http.Request) {
 	utils.WriteJSON(w, http.StatusOK, map[string]any{
@@ -23,18 +26,25 @@ func handleRoot(w http.ResponseWriter, r *http.Request) {
 
 // Routes define the urls and access points from user to the app and how to handle them
 // It returns an http hanlder
-func NewRouter(queries *database.Queries) http.Handler {
+func NewRouter(queries *database.Queries, renderEngine *render.Engine) http.Handler {
 	mux := http.NewServeMux()
 
 	//handlers & services
+
+	//pages
+	pageHandler := handlers.NewPageHandler(renderEngine)
+
+	//users
 	userSvc := services.NewUserService(queries)
 	userHandler := handlers.NewUserHandler(userSvc)
+
 
 	//base app
 	mux.HandleFunc("GET /", handleRoot)
 
 	//users
 	mux.HandleFunc("GET /users", userHandler.GetUsers)
+	mux.HandleFunc("GET /home", pageHandler.LandingPage)
 	mux.HandleFunc("GET /users/get-by-email/{email}", userHandler.GetUserByEmail)
 	mux.HandleFunc("GET /users/get-by-username/{username}", userHandler.GetUserByUsername)
 	mux.HandleFunc("POST /users/create", userHandler.CreateUser)
