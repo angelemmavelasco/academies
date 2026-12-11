@@ -1,10 +1,11 @@
 package render
 
 import (
-	"embed"
+	"bytes"
 	"fmt"
 	"html/template"
 	"io/fs"
+	"maps"
 	"net/http"
 	"strings"
 )
@@ -69,7 +70,7 @@ func New(fsys fs.FS, funcs template.FuncMap) (*Engine, error) {
 }
 
 
-Render takes te response writer and request in order to pass context and data to a given template name
+// Render takes te response writer and request in order to pass context and data to a given template name
 func (e *Engine) Render(w http.ResponseWriter, r *http.Request, template string, ctx Context) {
 	tmpl, ok := e.pages[template]
 	if !ok {
@@ -94,11 +95,14 @@ func (e *Engine) Render(w http.ResponseWriter, r *http.Request, template string,
 
 
 // withRequestContext handles global variables and context which are passed in any response no matter whats the template to render
-func (e *Engine) withRequestContext(r *http.Request, ctx context.Context) Context {
+func (e *Engine) withRequestContext(r *http.Request, ctx Context) Context {
 	merged := make(Context, len(ctx)+2)
-	for k, v := range ctx {
-		merged[k] = v
-	}
+	
+	// for k, v := range ctx {
+	// 	merged[k] = v
+	// }
+
+	maps.Copy(ctx, merged)
 
 	merged["CurrentPath"] = r.URL.Path
 	if user := r.Context().Value("user"); user != nil {
@@ -106,23 +110,4 @@ func (e *Engine) withRequestContext(r *http.Request, ctx context.Context) Contex
 	}
 
 	return merged
-}
-
-//go:embed *
-var files embed.FS
-
-// group of parsed files
-var (
-	IndexTmpl = parse("index.html")
-)
-
-// implements gloabl functions into templates
-var funcs map[string]any = template.FuncMap{
-	"uppercase": func(v string) string {
-		return strings.ToUpper(v)
-	},
-}
-
-func parse(file string) *template.Template {
-	return template.Must(template.New("layout.html").Funcs(funcs).ParseFS(files, "layout.html", file))
 }
