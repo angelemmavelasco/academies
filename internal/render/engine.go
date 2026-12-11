@@ -69,14 +69,44 @@ func New(fsys fs.FS, funcs template.FuncMap) (*Engine, error) {
 }
 
 
-// Render takes te response writer and request in order to pass context and data to a given template name
-// func (e *Engine) Render(w http.ResponseWriter, r *http.Request, template string, ctx Context) {
-// 	tmpl, ok := e.pages[template]
-// 	if !ok {
-// 		http.Error(w, "given template does not exist in the directory: "+template, http.StatusInternalServerError)
-// 		return
-// 	}
-// }
+Render takes te response writer and request in order to pass context and data to a given template name
+func (e *Engine) Render(w http.ResponseWriter, r *http.Request, template string, ctx Context) {
+	tmpl, ok := e.pages[template]
+	if !ok {
+		http.Error(w, "template does not exist at given directory: "+template, http.StatusInternalServerError)
+		return
+	}
+
+	data := e.withRequestContext(r, ctx)
+
+	//render on buffer to avoid corrupted responses if something went wroong on the html
+	var buf bytes.Buffer
+	if err := tmpl.ExecuteTemplate(&buf, "base", data); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	_, _ = buf.WriteTo(w)
+
+}
+
+
+
+// withRequestContext handles global variables and context which are passed in any response no matter whats the template to render
+func (e *Engine) withRequestContext(r *http.Request, ctx context.Context) Context {
+	merged := make(Context, len(ctx)+2)
+	for k, v := range ctx {
+		merged[k] = v
+	}
+
+	merged["CurrentPath"] = r.URL.Path
+	if user := r.Context().Value("user"); user != nil {
+		merged["user"] = user
+	}
+
+	return merged
+}
 
 //go:embed *
 var files embed.FS
