@@ -10,7 +10,7 @@ type Migrations struct {
 	conn *pgxpool.Pool
 }
 
-const baseQuery = `create table if not exists migrations;`
+//const baseQuery = `create table if not exists migrations;`
   
 type History struct {
 	ID string
@@ -19,6 +19,7 @@ type History struct {
 }
 
 func NewMigrator(conn *pgxpool.Pool) *Migrations {
+	
 	return &Migrations{
 		conn: conn,
 	}

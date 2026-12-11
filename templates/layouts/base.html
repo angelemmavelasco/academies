@@ -1,0 +1,28 @@
+{{ define "base" }}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- tailwind -->
+     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <title>
+        {{ block "title" . }}Urvet Academies{{end}}
+    </title>
+</head>
+<body class="font-thin text-gray-400">
+
+    {{ template "navbar" . }}
+
+
+    <main>
+        {{ block "content" . }}{{end}}
+    </main>
+
+</body>
+</html>
+
+
+{{end}}
