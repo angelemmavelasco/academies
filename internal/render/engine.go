@@ -102,11 +102,11 @@ func (e *Engine) withRequestContext(r *http.Request, ctx Context) Context {
 	// 	merged[k] = v
 	// }
 
-	maps.Copy(ctx, merged)
+	maps.Copy(merged, ctx)
 
 	merged["CurrentPath"] = r.URL.Path
 	if user := r.Context().Value("user"); user != nil {
-		merged["user"] = user
+		merged["User"] = user
 	}
 
 	return merged
