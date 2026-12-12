@@ -80,7 +80,7 @@ func run() error {
 		WriteTimeout: 10 * time.Second,
 		IdleTimeout:  120 * time.Second,
 	}
-	fmt.Printf("s\n• server listening at port %s", cfg.AppPort)
+	fmt.Printf("• server listening at port %s", cfg.AppPort)
 	return srv.ListenAndServe()
 
 }

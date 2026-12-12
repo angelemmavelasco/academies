@@ -1,16 +1,14 @@
 package database
 
-
 import (
-    "fmt"
-	"github.com/jackc/pgx/v5/pgxpool"
-	"datall3/internal/config"
 	"context"
+	"datall3/internal/config"
 	_ "embed"
-)
+	"fmt"
+	"time"
 
-//go:embed schema.sql
-var schemaSQL string
+	"github.com/jackc/pgx/v5/pgxpool"
+)
 
 // New set a new postgres connection given a base config struct.
 // It returns pgx connection as (*pgx.Conn, error).
@@ -18,18 +16,17 @@ var schemaSQL string
 func NewConnection(config *config.BaseConfig) (*pgxpool.Pool, error) {
 	//generate connection string as postgres://user:password@host:port/name
 	connStr := fmt.Sprintf("postgres://%s:%s@%s:%s/%s", config.DBUser, config.DBPassword, config.DBHost, config.DBPort, config.DBName)
-	conn, err := pgxpool.New(context.Background(), connStr)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
 
+	pool, err := pgxpool.New(ctx, connStr)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("creating connection pool: %w", err)
 	}
 
-	if _, err := conn.Exec(context.Background(), schemaSQL); err != nil {
-		conn.Close()
-		return nil, err
+	if err := pool.Ping(ctx); err != nil {
+		return nil, fmt.Errorf("pinging database: %w", err)
 	}
 
-
-
-	return conn, nil
+	return pool, nil
 }
