@@ -1,10 +1,11 @@
 package main
 
 import (
+	"context"
 	"datall3/internal/config"
 	"datall3/internal/database"
-	"datall3/internal/router"
 	"datall3/internal/render"
+	"datall3/internal/router"
 	"embed"
 	"fmt"
 	"io/fs"
@@ -16,30 +17,58 @@ import (
 //go:embed all:templates
 var embTmpl embed.FS
 
+//go:embed migrations/*.sql
+var embMigrations embed.FS
+
 func main() {
+	if err := run(); err != nil {
+		log.Fatalf("fatal error on boot: %w", err)
+	}
+}
+
+
+func run() error {
 
 	cfg, err := config.New()
 	if err != nil {
-		log.Fatal("error while setting basic config up: ", err)
+		return fmt.Errorf("error while setting basic config up: ", err)
 	}
 
 	conn, err := database.NewConnection(cfg)
 	if err != nil {
-		log.Fatal("error while connecting to database: ", err)
+		return fmt.Errorf("error while connecting to database: ", err)
 	}
 	defer conn.Close()
-	queries := database.New(conn)
 	fmt.Printf("\n• using %s database", cfg.DBName)
+	
+	//run migrations
+	migrationsFS, err := fs.Sub(embMigrations, "migrations")
+	if err != nil {
+		return fmt.Errorf("error preparing migrations: %w", err)
+	}
+	
+	ctx, cancel := context.WithTimeout(context.Background(), 15 *  time.Second)
+	defer cancel()
+	
+	if err := database.Up(ctx, conn, migrationsFS); err != nil {
+		return fmt.Errorf("error running migrations: %w", err)
+	}
+	fmt.Println("\n• all migrations are up to date")
+	
+	//instance queries sqlc engine
+	queries := database.New(conn)
+
 
 	//set templates
 	subFS, err := fs.Sub(embTmpl, "templates")
 	if err != nil {
-		log.Fatal(err)
+		return fmt.Errorf("error loading template render engine: %w", err)
 	}
+
 	//context processor
 	tpl, err := render.New(subFS, render.Funcs)
 	if err != nil {
-		log.Fatal(err)
+		return fmt.Errorf("error compiling templates: %w", err)
 	}
 
 	//set server
@@ -52,6 +81,6 @@ func main() {
 		IdleTimeout:  120 * time.Second,
 	}
 	fmt.Printf("s\n• server listening at port %s", cfg.AppPort)
-	log.Fatal(srv.ListenAndServe())
+	return srv.ListenAndServe()
 
 }
