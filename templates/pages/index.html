@@ -20,6 +20,15 @@
   </p>
 </section>
 
+<section>
+  <!-- this is a test -->
+  {{range $action, $url := .Actions}}
+    <a href="{{$url}}">{{$action}}</a>
+  {{else}}
+    No hay acciones para mostrar
+  {{end}}
+</section>
+
 
 
 {{end}}
