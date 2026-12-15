@@ -14,12 +14,12 @@
         {{end}}
     </title>
 </head>
-<body class="font-thin text-gray-400">
+<body class="font-thin text-gray-400 min-h-screen flex flex-col">
 
     {{ template "navbar" . }}
 
 
-    <main>
+    <main class="mt-16 flex-1">
         {{ block "content" . }}{{end}}
     </main>
 
