@@ -2,10 +2,11 @@ package database
 
 import (
 	"context"
-	"datall3/internal/config"
 	_ "embed"
 	"fmt"
 	"time"
+
+	"github.com/angelemmavelasco/academies/internal/config"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )

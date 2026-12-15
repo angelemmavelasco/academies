@@ -4,12 +4,13 @@
 package handlers
 
 import (
-	"datall3/internal/dtos"
-	"datall3/internal/services"
-	"datall3/internal/utils"
 	"encoding/json"
 	"fmt"
 	"net/http"
+
+	"github.com/angelemmavelasco/academies/internal/dtos"
+	"github.com/angelemmavelasco/academies/internal/services"
+	"github.com/angelemmavelasco/academies/internal/utils"
 )
 
 type UserHandler interface {

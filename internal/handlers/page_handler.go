@@ -1,8 +1,9 @@
 package handlers
 
 import (
-	"datall3/internal/render"
 	"net/http"
+
+	"github.com/angelemmavelasco/academies/internal/render"
 )
 
 var (

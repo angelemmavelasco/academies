@@ -1,4 +1,4 @@
-module datall3
+module github.com/angelemmavelasco/academies
 
 go 1.27.3
 

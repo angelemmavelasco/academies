@@ -2,16 +2,17 @@ package main
 
 import (
 	"context"
-	"datall3/internal/config"
-	"datall3/internal/database"
-	"datall3/internal/render"
-	"datall3/internal/router"
 	"embed"
 	"fmt"
 	"io/fs"
 	"log"
 	"net/http"
 	"time"
+
+	"github.com/angelemmavelasco/academies/internal/config"
+	"github.com/angelemmavelasco/academies/internal/database"
+	"github.com/angelemmavelasco/academies/internal/render"
+	"github.com/angelemmavelasco/academies/internal/router"
 )
 
 //go:embed all:templates
@@ -26,7 +27,6 @@ func main() {
 	}
 }
 
-
 func run() error {
 
 	cfg, err := config.New()
@@ -40,24 +40,23 @@ func run() error {
 	}
 	defer conn.Close()
 	fmt.Printf("\n• using %s database", cfg.DBName)
-	
+
 	//run migrations
 	migrationsFS, err := fs.Sub(embMigrations, "migrations")
 	if err != nil {
 		return fmt.Errorf("error preparing migrations: %w", err)
 	}
-	
-	ctx, cancel := context.WithTimeout(context.Background(), 15 *  time.Second)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	
+
 	if err := database.Up(ctx, conn, migrationsFS); err != nil {
 		return fmt.Errorf("error running migrations: %w", err)
 	}
 	fmt.Println("\n• all migrations are up to date")
-	
+
 	//instance queries sqlc engine
 	queries := database.New(conn)
-
 
 	//set templates
 	subFS, err := fs.Sub(embTmpl, "templates")

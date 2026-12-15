@@ -1,6 +1,10 @@
 {{ define "navbar" }}
 
-<nav class="flex gap-6 items-center justify-center p-2 fixed backdrop-blur-xl min-w-full border-t border-[#1BD1B3]">
+<nav 
+    class="
+    flex gap-6 items-center justify-center
+    p-2 fixed backdrop-blur-lg min-w-full border-t border-[#1BD1B3]
+    top-0 right-0 left-0">
     {{range $action, $url := .Actions}}
     <a href="{{$url}}" class="hover:text-black transition-all cursor-pointer">{{$action}}</a>
     {{else}}

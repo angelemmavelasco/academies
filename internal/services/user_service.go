@@ -2,12 +2,13 @@ package services
 
 import (
 	"context"
-	"datall3/internal/auth"
-	"datall3/internal/database"
-	"datall3/internal/dtos"
 	"errors"
 	"fmt"
 	"strings"
+
+	"github.com/angelemmavelasco/academies/internal/auth"
+	"github.com/angelemmavelasco/academies/internal/database"
+	"github.com/angelemmavelasco/academies/internal/dtos"
 
 	"github.com/jackc/pgx/v5"
 )

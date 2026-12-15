@@ -1,15 +1,14 @@
 package router
 
 import (
-	"datall3/internal/database"
-	"datall3/internal/handlers"
-	"datall3/internal/render"
-	"datall3/internal/services"
-	"datall3/internal/utils"
 	"net/http"
+
+	"github.com/angelemmavelasco/academies/internal/database"
+	"github.com/angelemmavelasco/academies/internal/handlers"
+	"github.com/angelemmavelasco/academies/internal/render"
+	"github.com/angelemmavelasco/academies/internal/services"
+	"github.com/angelemmavelasco/academies/internal/utils"
 )
-
-
 
 func handleRoot(w http.ResponseWriter, r *http.Request) {
 	utils.WriteJSON(w, http.StatusOK, map[string]any{
@@ -37,7 +36,6 @@ func NewRouter(queries *database.Queries, renderEngine *render.Engine) http.Hand
 	//users
 	userSvc := services.NewUserService(queries)
 	userHandler := handlers.NewUserHandler(userSvc)
-
 
 	//base app
 	mux.HandleFunc("GET /", handleRoot)
