@@ -35,7 +35,7 @@ func NewRouter(queries *database.Queries, renderEngine *render.Engine) http.Hand
 
 	//users
 	userSvc := services.NewUserService(queries)
-	userHandler := handlers.NewUserHandler(userSvc)
+	userHandler := handlers.NewUserHandler(userSvc, renderEngine)
 
 	//base app
 	mux.HandleFunc("GET /", handleRoot)

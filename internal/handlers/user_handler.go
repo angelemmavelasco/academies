@@ -9,6 +9,7 @@ import (
 	"net/http"
 
 	"github.com/angelemmavelasco/academies/internal/dtos"
+	"github.com/angelemmavelasco/academies/internal/render"
 	"github.com/angelemmavelasco/academies/internal/services"
 	"github.com/angelemmavelasco/academies/internal/utils"
 )
@@ -22,14 +23,20 @@ type UserHandler interface {
 
 type userHandler struct {
 	service *services.UserService
+	render  *render.Engine
 }
+
+var(
+	ListUserstmpl = "list_users.html"
+)
 
 // NewUserHandler allows to init new handler by passing as param a service.
 // Service most be UserService type.
 // It returns a struct with the available methods for each corresponding route / url
-func NewUserHandler(service *services.UserService) UserHandler {
+func NewUserHandler(service *services.UserService, render *render.Engine) UserHandler {
 	return &userHandler{
 		service: service,
+		render: render,
 	}
 }
 
@@ -41,7 +48,20 @@ func (uh *userHandler) GetUsers(w http.ResponseWriter, r *http.Request) {
 		utils.WriteError(w, http.StatusInternalServerError, err_message)
 		return
 	}
-	utils.WriteJSON(w, http.StatusOK, users)
+	uh.render.Render(w, r, ListUserstmpl, render.Context{
+		"Title":   "Usuarios",
+		"Users": users,
+		"Actions": []dtos.NavActions{
+			{Label: "Academies", URL: "/home"},
+			{Label: "Cursos", URL: "/home"},
+			{Label: "Mi avance", URL: "/home"},
+			{Label: "Mis certificaciones", URL: "/home"},
+			{Label: "Organizaciones", URL: "/home"},
+			{Label: "Usuarios", URL: "/home"},
+			{Label: "Configuración", URL: "/home"},
+			{Label: "Cerrar sesión", URL: "/home"},
+		},
+	})
 }
 
 // GetUserByUsername retrieves a single user if exists in database given a username.
