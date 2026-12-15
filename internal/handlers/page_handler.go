@@ -22,7 +22,7 @@ func NewPageHandler(renderEngine *render.Engine) *PageHandler {
 // LandingPage shows the home page for new / current users
 func (ph *PageHandler) LandingPage(w http.ResponseWriter, r *http.Request) {
 	ph.render.Render(w, r, landingPageTmpl, render.Context{
-		"Title":   "Hola hola hola",
+		"Title":   "Academies",
 		"Actions": []dtos.NavActions{
 			{Label: "Academies", URL: "/home"},
 			{Label: "Organizaciones", URL: "/home"},
