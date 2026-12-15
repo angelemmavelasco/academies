@@ -3,6 +3,7 @@ package handlers
 import (
 	"net/http"
 
+	"github.com/angelemmavelasco/academies/internal/dtos"
 	"github.com/angelemmavelasco/academies/internal/render"
 )
 
@@ -21,13 +22,12 @@ func NewPageHandler(renderEngine *render.Engine) *PageHandler {
 // LandingPage shows the home page for new / current users
 func (ph *PageHandler) LandingPage(w http.ResponseWriter, r *http.Request) {
 	ph.render.Render(w, r, landingPageTmpl, render.Context{
-		"Title": "Hola hola hola",
-		"Actions": map[string]any{
-			"Inicio":                         "/home",
-			"VetBlog":                        "/home",
-			"Alimento ideal para mi mascota": "/home",
-			"Cursos y certificaciones":       "/home",
-			"Preguntas":                      "/home",
+		"Title":   "Hola hola hola",
+		"Actions": []dtos.NavActions{
+			{Label: "Academies", URL: "/home"},
+			{Label: "Organizaciones", URL: "/home"},
+			{Label: "Registrarse", URL: "/home"},
+			{Label: "Iniciar sesión", URL: "/home"},
 		},
 	})
 }
