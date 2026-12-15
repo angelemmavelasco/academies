@@ -1,10 +1,11 @@
 {{ define "navbar" }}
 
-<nav class="flex gap-6 items-center justify-center p-2">
-    <a class="hover:text-black transition-all cursor-pointer">VetBlog</a>
-    <a class="hover:text-black transition-all cursor-pointer">Alimento ideal para mi mascota</a>
-    <a class="hover:text-black transition-all cursor-pointer">Cursos y Certificaciones</a>
-    <a class="hover:text-black transition-all cursor-pointer">Consultas</a>
+<nav class="flex gap-6 items-center justify-center p-2 fixed backdrop-blur-xl min-w-full border-t border-[#1BD1B3]">
+    {{range $action, $url := .Actions}}
+    <a href="{{$url}}" class="hover:text-black transition-all cursor-pointer">{{$action}}</a>
+    {{else}}
+
+    {{end}}
 </nav>
 
 {{end}}

@@ -1,17 +1,13 @@
 package handlers
 
-
-
 import (
-	"net/http"
 	"datall3/internal/render"
+	"net/http"
 )
-
 
 var (
 	landingPageTmpl = "index.html"
 )
-
 
 type PageHandler struct {
 	render *render.Engine
@@ -26,8 +22,11 @@ func (ph *PageHandler) LandingPage(w http.ResponseWriter, r *http.Request) {
 	ph.render.Render(w, r, landingPageTmpl, render.Context{
 		"Title": "Hola hola hola",
 		"Actions": map[string]any{
-			"VetBlog": "/",
-			"Inicio": "/home",
+			"Inicio":                         "/home",
+			"VetBlog":                        "/home",
+			"Alimento ideal para mi mascota": "/home",
+			"Cursos y certificaciones":       "/home",
+			"Preguntas":                      "/home",
 		},
 	})
 }
