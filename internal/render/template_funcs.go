@@ -17,4 +17,14 @@ var Funcs = template.FuncMap{
 		r, size := utf8.DecodeRuneInString(s)
 		return string(unicode.ToUpper(r)) + strings.ToLower(s[size:])
 	},
+	"truncate": func(limit int, s string) string {
+		if limit <= 0 {
+			return ""
+		}
+		runes := []rune(s)
+		if len(runes) <= limit {
+			return s
+		}
+		return string(runes[:limit]) + "..."
+	},
 }
