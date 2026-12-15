@@ -22,7 +22,7 @@ var embMigrations embed.FS
 
 func main() {
 	if err := run(); err != nil {
-		log.Fatalf("fatal error on boot: %w", err)
+		log.Fatalf("fatal error on boot: %s", err)
 	}
 }
 
@@ -31,12 +31,12 @@ func run() error {
 
 	cfg, err := config.New()
 	if err != nil {
-		return fmt.Errorf("error while setting basic config up: ", err)
+		return fmt.Errorf("error while setting basic config up: %w", err)
 	}
 
 	conn, err := database.NewConnection(cfg)
 	if err != nil {
-		return fmt.Errorf("error while connecting to database: ", err)
+		return fmt.Errorf("error while connecting to database: %w", err)
 	}
 	defer conn.Close()
 	fmt.Printf("\n• using %s database", cfg.DBName)
