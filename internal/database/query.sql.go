@@ -7,7 +7,36 @@ package database
 
 import (
 	"context"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
+
+const createOrganization = `-- name: CreateOrganization :one
+insert into organizations (
+	code, organization, description
+) values (
+	$1, $2, $3
+)
+returning id, code, organization, description
+`
+
+type CreateOrganizationParams struct {
+	Code         string
+	Organization string
+	Description  pgtype.Text
+}
+
+func (q *Queries) CreateOrganization(ctx context.Context, arg CreateOrganizationParams) (Organization, error) {
+	row := q.db.QueryRow(ctx, createOrganization, arg.Code, arg.Organization, arg.Description)
+	var i Organization
+	err := row.Scan(
+		&i.ID,
+		&i.Code,
+		&i.Organization,
+		&i.Description,
+	)
+	return i, err
+}
 
 const createUser = `-- name: CreateUser :one
 insert into users (

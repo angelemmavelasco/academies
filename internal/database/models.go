@@ -8,6 +8,13 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type Organization struct {
+	ID           pgtype.UUID
+	Code         string
+	Organization string
+	Description  pgtype.Text
+}
+
 type User struct {
 	ID           pgtype.UUID
 	Username     string

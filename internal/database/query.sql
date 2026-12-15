@@ -16,3 +16,12 @@ insert into users (
 	$1, $2, $3
 )
 returning *;
+
+
+-- name: CreateOrganization :one
+insert into organizations (
+	code, organization, description
+) values (
+	$1, $2, $3
+)
+returning *;
