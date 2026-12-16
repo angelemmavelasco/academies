@@ -18,28 +18,37 @@ type Engine struct {
 	pages map[string]*template.Template
 }
 
+
+// New 
 func New(fsys fs.FS, funcs template.FuncMap) (*Engine, error) {
-	// isolated cop for each content and layout to avoid overwritting
+	// isolated copy for each content and layout to avoid overwriting
 	base := template.New("base").Funcs(funcs)
 
-	//gather file paths together for parent folders
-	shredPatterns := []string{"layouts/*.html", "layouts/*/*.html", "partials/*.html", "partials/*/*.html"}
+	sharedDirs := []string{"layouts", "partials"}
+	var sharedFiles []string
 
-	//generate list of paths
-	for _, pattern := range shredPatterns {
-		matches, err := fs.Glob(fsys, pattern)
-		if err != nil {
-			return nil, err
-		}
-
-		if len(matches) > 0 {
-			if _, err := base.ParseFS(fsys, matches...); err != nil {
-				return nil, fmt.Errorf("error while parsing %s: %w", pattern, err)
+	for _, dir := range sharedDirs {
+		err := fs.WalkDir(fsys, dir, func(path string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return err
 			}
+			if !d.IsDir() && strings.HasSuffix(path, ".html") {
+				sharedFiles = append(sharedFiles, path)
+			}
+			return nil
+		})
+		if err != nil {
+			return nil, fmt.Errorf("error walking %s: %w", dir, err)
 		}
 	}
 
-	//clone and isolate define clauses
+	if len(sharedFiles) > 0 {
+		if _, err := base.ParseFS(fsys, sharedFiles...); err != nil {
+			return nil, fmt.Errorf("error parsing shared templates: %w", err)
+		}
+	}
+
+	// clone and isolate define clauses
 	pages := make(map[string]*template.Template)
 
 	err := fs.WalkDir(fsys, "pages", func(path string, d fs.DirEntry, err error) error {
@@ -53,21 +62,20 @@ func New(fsys fs.FS, funcs template.FuncMap) (*Engine, error) {
 		}
 
 		if _, err := clone.ParseFS(fsys, path); err != nil {
-			return fmt.Errorf("error parseando página %s: %w", path, err)
+			return fmt.Errorf("error parsing page %s: %w", path, err)
 		}
 
 		key := strings.TrimPrefix(path, "pages/")
 		pages[key] = clone
 		return nil
 	})
-
 	if err != nil {
 		return nil, err
 	}
 
 	return &Engine{fsys: fsys, pages: pages}, nil
-
 }
+
 
 
 // Render takes te response writer and request in order to pass context and data to a given template name

@@ -1,6 +1,5 @@
 {{ define "content"}}
 
-
 <section class="max-w-2xl mx-auto text-sm">
 
   <h2 class="my-4 text-black font-normal">Usuarios</h2>
@@ -14,8 +13,36 @@
 
 <hr class="border border-gray-400 my-4 max-w-2xl mx-auto">
 
+<section class="max-w-2xl mx-auto text-sm">
+    <h2 class="my-4 text-black font-normal">Acciones</h2>
+    <ul class="flex gap-4 items-center justify-center">
+        <li class="hover:font-normal text-blue-600 transition-all cursor-pointer">Crear usuario</li>
+        <li class="hover:font-normal text-blue-600 transition-all cursor-pointer">Crear rol</li>
+        <li class="hover:font-normal text-blue-600 transition-all cursor-pointer">Mi perfil</li>
+        <li class="hover:font-normal text-blue-600 transition-all cursor-pointer">Asignar organizaciones</li>
+        <li class="hover:font-normal text-blue-600 transition-all cursor-pointer">Asignar roles</li>
+    </ul>
+</section>
+
+<hr class="border border-gray-400 my-4 max-w-2xl mx-auto">
+
+
+<section class="max-w-2xl mx-auto text-sm">
+    
+    <h2 class="my-4 text-black font-normal text-sm">Buscar usuarios</h2>
+    <input type="text" name="" id="" placeholder="Ingresa el nombre de usuario, nombres, apellidos, correo electrónico o ID"
+    class="border rounded min-w-full p-1 text-xs max-w-2xl mx-auto text-black outline-none">
+    
+</section>
+
+<hr class="border border-gray-400 my-4 max-w-2xl mx-auto">
+
+
 <section class="max-w-2xl mx-auto text-xs">
-    <ul class="flex flex-col gap-4">
+    
+    <h2 class="my-4 text-black font-normal text-sm">Listado</h2>
+
+    <ul class="flex flex-col gap-4 border-t border-b h-[70vh] overflow-y-auto">
         
         {{range .Users}}
             <li class="p-1 grid grid-cols-6 items-center">

@@ -27,7 +27,7 @@ type userHandler struct {
 }
 
 var(
-	ListUserstmpl = "list_users.html"
+	ListUserstmpl = "users/list_users.html"
 )
 
 // NewUserHandler allows to init new handler by passing as param a service.
@@ -57,7 +57,7 @@ func (uh *userHandler) GetUsers(w http.ResponseWriter, r *http.Request) {
 			{Label: "Mi avance", URL: "/home"},
 			{Label: "Mis certificaciones", URL: "/home"},
 			{Label: "Organizaciones", URL: "/home"},
-			{Label: "Usuarios", URL: "/home"},
+			{Label: "Usuarios", URL: "/users"},
 			{Label: "Configuración", URL: "/home"},
 			{Label: "Cerrar sesión", URL: "/home"},
 		},
