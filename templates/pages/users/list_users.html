@@ -50,13 +50,13 @@
         
         {{range .Users}}
             <li class="p-1 grid grid-cols-6 items-center">
-                <div class="flex flex-col gap-1 items-center justify-center col-span-1 cursor-pointer" title="Ir a perfil de usuario @{{.Username}}">
+                <a href="/users/get-by-username/{{.Username}}" class="flex flex-col gap-1 items-center justify-center col-span-1 cursor-pointer" title="Ir a perfil de usuario @{{.Username}}">
                     <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-user-circle"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855" /></svg>
                     
                     <span class="text-blue-600 font-normal">
                         @{{.Username | truncate 12}}
                     </span>
-                </div>
+                </a>
 
                 <div class="col-span-4 border-l pl-2 flex flex-col gap-1">
                     <button class="flex items-center justify-first gap-2 hover:font-normal text-black transition-all cursor-pointer" type="button" data-uuid="{{.ID.String}}" title="Copiar ID de usuario" onclick="copyUUID(this)">

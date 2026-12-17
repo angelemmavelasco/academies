@@ -83,6 +83,16 @@ func (uh *userHandler) GetUserByUsername(w http.ResponseWriter, r *http.Request)
 	uh.render.Render(w, r, DetailsUserTmpl, render.Context{
 		"Title": "Detalles de usuario",
 		"TargetUser": user,
+		"Actions": []dtos.NavActions{
+			{Label: "Academies", URL: "/home"},
+			{Label: "Cursos", URL: "/home"},
+			{Label: "Mi avance", URL: "/home"},
+			{Label: "Mis certificaciones", URL: "/home"},
+			{Label: "Organizaciones", URL: "/home"},
+			{Label: "Usuarios", URL: "/users"},
+			{Label: "Configuración", URL: "/home"},
+			{Label: "Cerrar sesión", URL: "/home"},
+		},
 	})
 }
 
@@ -164,6 +174,16 @@ func (uh *userHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 func (uh *userHandler) CreateUserForm(w http.ResponseWriter, r *http.Request) {
 	uh.render.Render(w, r, CreateUserTmpl, render.Context{
 		"Title": "Crear usuario",
+		"Actions": []dtos.NavActions{
+			{Label: "Academies", URL: "/home"},
+			{Label: "Cursos", URL: "/home"},
+			{Label: "Mi avance", URL: "/home"},
+			{Label: "Mis certificaciones", URL: "/home"},
+			{Label: "Organizaciones", URL: "/home"},
+			{Label: "Usuarios", URL: "/users"},
+			{Label: "Configuración", URL: "/home"},
+			{Label: "Cerrar sesión", URL: "/home"},
+		},
 	})
 }
 
