@@ -29,7 +29,7 @@ func main() {
 
 func run() error {
 
-	cfg, err := config.New()
+	cfg, brand, err := config.New()
 	if err != nil {
 		return fmt.Errorf("error while setting basic config up: %w", err)
 	}
@@ -65,7 +65,7 @@ func run() error {
 	}
 
 	//context processor
-	tpl, err := render.New(subFS, render.Funcs)
+	tpl, err := render.New(subFS, render.Funcs, brand)
 	if err != nil {
 		return fmt.Errorf("error compiling templates: %w", err)
 	}

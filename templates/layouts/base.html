@@ -13,8 +13,20 @@
             {{ .Title }}
         {{end}}
     </title>
+    <style>
+        :root {
+            --color-brand: {{ .Brand.BaseBrandColor }};
+            --color-title: {{ .Brand.TitleColor }};
+            --color-subtitle: {{ .Brand.SubtitleColor }};
+            --color-body: {{ .Brand.BodyColor }};
+            --color-action: {{ .Brand.ActionColor }};
+        }
+    </style>
 </head>
 <body class="font-thin text-gray-700 min-h-screen flex flex-col">
+
+    <!-- DEBUG: &config.Brandconfig{BaseBrandColor:"oklch(43.7% 0.078 188.216)", TitleColor:"...", ...} -->
+
 
     {{ template "navbar" . }}
 

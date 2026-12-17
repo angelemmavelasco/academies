@@ -18,18 +18,31 @@ type BaseConfig struct {
 	AppPort    string
 }
 
-func New() (*BaseConfig, error) {
+//base_brand_color=oklch(43.7% 0.078 188.216)
+//title_color=oklch(12.9% 0.042 264.695)
+//subtitle_color=oklch(20.8% 0.042 265.755)
+//body_color=oklch(20.8% 0.042 265.755)
+//action_color=oklch(54.6% 0.245 262.881)
+type Brandconfig struct {
+	BaseBrandColor string
+	TitleColor     string
+	SubtitleColor  string
+	BodyColor      string
+	ActionColor    string
+}
+
+func New() (*BaseConfig, *Brandconfig, error) {
 
 	files, err := filepath.Glob("*.env")
 	if err != nil {
-		return nil, fmt.Errorf("error while searching env files: %w", err)
+		return nil, nil, fmt.Errorf("error while searching env files: %w", err)
 	}
 	if len(files) == 0 {
-		return nil, fmt.Errorf("no .env file found")
+		return nil, nil, fmt.Errorf("no .env file found")
 	}
 
 	if err := godotenv.Load(files...); err != nil {
-		return nil, fmt.Errorf("error while loading env file: %s", err)
+		return nil, nil, fmt.Errorf("error while loading env file: %s", err)
 	}
 
 	//database vars
@@ -52,6 +65,40 @@ func New() (*BaseConfig, error) {
 		AppPort: appPort,
 	}
 
-	return BaseConfig, nil
+
+	baseBrandCol := os.Getenv("base_brand_color")
+	if baseBrandCol == "" {
+		return nil, nil, fmt.Errorf("no brand color was set in env")
+	}
+
+	titleCol := os.Getenv("title_color")
+	if titleCol == "" {
+		return nil, nil, fmt.Errorf("no title color was set in env")
+	}
+
+	subtitleCol := os.Getenv("subtitle_color")
+	if subtitleCol == "" {
+		return nil, nil, fmt.Errorf("no subtitle color was set in env")
+	}
+
+	bodyCol := os.Getenv("body_color")
+	if bodyCol == "" {
+		return nil, nil, fmt.Errorf("no body text color was set in env")
+	}
+
+	actionCol := os.Getenv("action_color")
+	if actionCol == "" {
+		return nil, nil, fmt.Errorf("no action text color was set in env")
+	}
+
+	Brandconfig := &Brandconfig{
+		BaseBrandColor: baseBrandCol,
+		TitleColor: titleCol,
+		SubtitleColor: subtitleCol,
+		BodyColor: bodyCol,
+		ActionColor: actionCol,
+	}
+
+	return BaseConfig, Brandconfig, nil
 
 }
