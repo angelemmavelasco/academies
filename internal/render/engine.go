@@ -8,6 +8,8 @@ import (
 	"maps"
 	"net/http"
 	"strings"
+
+	"github.com/angelemmavelasco/academies/internal/config"
 )
 
 // map of strings which contains needed data to pass to the template and reder it
@@ -16,11 +18,12 @@ type Context map[string]any
 type Engine struct {
 	fsys  fs.FS
 	pages map[string]*template.Template
+	brand *config.Brandconfig
 }
 
 
 // New 
-func New(fsys fs.FS, funcs template.FuncMap) (*Engine, error) {
+func New(fsys fs.FS, funcs template.FuncMap, brand *config.Brandconfig) (*Engine, error) {
 	// isolated copy for each content and layout to avoid overwriting
 	base := template.New("base").Funcs(funcs)
 
@@ -73,7 +76,7 @@ func New(fsys fs.FS, funcs template.FuncMap) (*Engine, error) {
 		return nil, err
 	}
 
-	return &Engine{fsys: fsys, pages: pages}, nil
+	return &Engine{fsys: fsys, pages: pages, brand: brand}, nil
 }
 
 
@@ -104,7 +107,7 @@ func (e *Engine) Render(w http.ResponseWriter, r *http.Request, template string,
 
 // withRequestContext handles global variables and context which are passed in any response no matter whats the template to render
 func (e *Engine) withRequestContext(r *http.Request, ctx Context) Context {
-	merged := make(Context, len(ctx)+2)
+	merged := make(Context, len(ctx)+3)
 	
 	// for k, v := range ctx {
 	// 	merged[k] = v
@@ -112,6 +115,8 @@ func (e *Engine) withRequestContext(r *http.Request, ctx Context) Context {
 
 	maps.Copy(merged, ctx)
 
+
+	merged["Brand"] = e.brand
 	merged["CurrentPath"] = r.URL.Path
 	if user := r.Context().Value("user"); user != nil {
 		merged["User"] = user
