@@ -43,8 +43,10 @@ func NewRouter(queries *database.Queries, renderEngine *render.Engine) http.Hand
 	//users
 	mux.HandleFunc("GET /users", userHandler.GetUsers)
 	mux.HandleFunc("GET /home", pageHandler.LandingPage)
+
 	mux.HandleFunc("GET /users/get-by-email/{email}", userHandler.GetUserByEmail)
 	mux.HandleFunc("GET /users/get-by-username/{username}", userHandler.GetUserByUsername)
+	mux.HandleFunc("GET /users/create", userHandler.CreateUserForm)
 	mux.HandleFunc("POST /users/create", userHandler.CreateUser)
 
 	return loggingMiddleware(stripTrailingSlash(mux))

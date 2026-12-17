@@ -1,0 +1,28 @@
+{{define "content"}}
+
+<section class="max-w-2xl mx-auto text-sm">
+
+  <h2 class="my-4 text-black font-normal">Detalle de usuario</h2>
+
+  <div class="grid grid-cols-2 gap-4">
+
+    <p class="text-[var(--color-title)]">Identificador</p>
+    <p class="text-[var(--color-subtitle)]">
+        {{.TargetUser.ID.String}}
+    </p>
+
+    <p class="text-[var(--color-title)]">Nombre de usuario</p>
+    <p class="text-[var(--color-subtitle)]">
+        {{.TargetUser.Username}}
+    </p>
+
+    <p class="text-[var(--color-title)]">Correo electrónico</p>
+    <p class="text-[var(--color-subtitle)]">
+        {{.TargetUser.Email}}
+    </p>
+
+  </div>
+</section>
+
+
+{{end}}

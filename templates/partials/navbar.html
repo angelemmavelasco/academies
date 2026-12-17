@@ -3,10 +3,10 @@
 <nav 
     class=" text-xs
     flex gap-6 items-center justify-center
-    p-2 fixed backdrop-blur-lg min-w-full border-t border-fuchsia-600
+    p-2 fixed backdrop-blur-lg min-w-full border-t border-(var(--color-brand))
     top-0 right-0 left-0">
     {{range .Actions}}
-        <a href="{{.URL}}" class="hover:font-normal text-black transition-all cursor-pointer">{{.Label}}</a>
+        <a href="{{.URL}}" class="hover:font-normal text-(var(--color-brand)) transition-all cursor-pointer">{{.Label}}</a>
     {{else}}
 
     {{end}}

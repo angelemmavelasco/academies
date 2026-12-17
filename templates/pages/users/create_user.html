@@ -1,0 +1,46 @@
+{{ define "content"}}
+
+<section class="max-w-2xl mx-auto text-sm">
+
+  <h2 class="my-4 text-black font-normal">Crear usuario</h2>
+
+  <p class="max-w-2xl mx-auto text-justify text-black">
+    La creación de usuarios está reservada solamente a usuarios autorizados. Esto permite mantener una dministración escalable y
+    asignar roles con un control más exacto.
+    Al crear el usuario, se especifica que roles cumplirá, y en base a esos roles, a qué módulos y organizaciones pertenece.
+  </p>
+</section>
+
+
+{{ if .Error }}
+
+<section class="max-w-2xl mx-auto text-sm">
+  <h2 class="my-4 text-black font-normal">Errores al crear el usuario</h2>
+
+  <p class="max-w-2xl mx-auto text-justify text-red-600">
+    {{.Error}}
+  </p>
+</section>
+{{ end }}
+
+<section class="max-w-2xl mx-auto text-sm">
+    <h2 class="my-4 text-black font-normal">Formulario</h2>
+
+    <form action="/users/create" method="post">
+        <p>Nombre de usuario</p>
+        <input type="text" class="outline-none min-w-full border rounded border-[var(--color-brand)]" name="username">
+
+        <p>Correo electrónico</p>
+        <input type="text" class="outline-none min-w-full border rounded border-[var(--color-brand)]" name="email">
+
+        <p>Contraseña</p>
+        <input type="password" class="outline-none min-w-full border rounded border-[var(--color-brand)]" name="password">
+        
+        <div class="flex gap-4 items-center justify-center mt-4">
+            <button type="submit" class="hover:font-normal text-[var(--color-action)] transition-all cursor-pointer">Confirmar</button>
+            <a href="/users" class="hover:font-normal text-red-600 transition-all cursor-pointer">Cancelar</a>
+        </div>
+    </form>
+</section>
+
+{{end}}
